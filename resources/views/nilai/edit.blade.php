@@ -33,7 +33,7 @@
                     <option value="">-- Pilih Siswa --</option>
                     @foreach ($siswa as $s)
                         <option value="{{ $s['id'] }}" {{ $s['id'] == $nilai['siswa_id'] ? 'selected' : '' }}>
-                            {{ $s['nama_siswa'] }} ({{ $s['kelas'] }})
+                            {{ $s['nama'] }} ({{ $s['kelas'] }})
                         </option>
                     @endforeach
                 </select>

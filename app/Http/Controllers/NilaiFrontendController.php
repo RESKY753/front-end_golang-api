@@ -9,21 +9,45 @@ class NilaiFrontendController extends Controller
     public function index()
     {
         $baseUrl = env('GOLANG_API_URL');
+         $token   = session('api_token');
 
         // Menarik data nilai, siswa, dan mapel sekaligus dari Golang API
-        $nilai = Http::get("{$baseUrl}/nilai")->json()['nilai'] ?? [];
-        $siswa = Http::get("{$baseUrl}/siswa")->json()['siswa'] ?? [];
-        $mapel = Http::get("{$baseUrl}/mapel")->json()['mapel'] ?? [];
+        $nilai = Http::withToken($token)->get("{$baseUrl}/nilai")->json()['nilai'] ?? [];
+        $siswa = Http::withToken($token)->get("{$baseUrl}/users")->json()['siswa'] ?? [];
+        $mapel = Http::withToken($token)->get("{$baseUrl}/mapel")->json()['mapel'] ?? [];
 
         return view('nilai.index', compact('nilai', 'siswa', 'mapel'));
+    }
+
+    // Halaman khusus Siswa untuk melihat daftar nilainya sendiri (read-only)
+    public function nilaiSaya()
+    {
+        // Cek apakah user sudah login
+        if (!session()->has('api_token')) {
+            return redirect()->route('login');
+        }
+
+        $baseUrl = env('GOLANG_API_URL');
+        $token   = session('api_token');
+        // Mengambil ID user yang sedang login dari session
+        $userId  = session('user')['id'];
+
+        // Menembak GET /api/nilai?user_id={id} sambil membawa token JWT
+        $nilai = Http::withToken($token)->get("{$baseUrl}/nilaisaya", [
+            'user_id' => $userId,
+        ])->json()['nilai'] ?? [];
+
+        // Kirim data nilai khusus siswa tersebut ke view siswa/nilai.blade.php
+        return view('siswa.nilai', compact('nilai'));
     }
 
     public function store(Request $request)
     {
         $baseUrl = env('GOLANG_API_URL');
+        $token = session('api_token');
 
         // Kirim data JSON ke Golang API (wajib cast ke int agar cocok dengan struct Go)
-        Http::post("{$baseUrl}/nilai/create", [
+        Http::withToken($token)->post("{$baseUrl}/nilai/create", [
             'siswa_id' => (int) $request->siswa_id,
             'mapel_id' => (int) $request->mapel_id,
             'nilai'    => (int) $request->nilai,
@@ -57,7 +81,7 @@ class NilaiFrontendController extends Controller
         }
 
         // Mengambil SEMUA daftar siswa dari GET /api/siswa untuk mengisi pilihan dropdown <select>
-        $siswa = Http::withToken($token)->get("{$baseUrl}/siswa")->json()['siswa'] ?? [];
+        $siswa = Http::withToken($token)->get("{$baseUrl}/users")->json()['siswa'] ?? [];
         // Mengambil SEMUA daftar mapel dari GET /api/mapel untuk mengisi pilihan dropdown <select>
         $mapel = Http::withToken($token)->get("{$baseUrl}/mapel")->json()['mapel'] ?? [];
 
@@ -90,8 +114,9 @@ class NilaiFrontendController extends Controller
     {
         $baseUrl = env('GOLANG_API_URL');
 
+        $token = session('api_token');
         // Catatan: pastikan fungsi Delete di nilaicontroller.go membaca c.Param("id")
-        Http::delete("{$baseUrl}/nilai/delete/{$id}");
+        Http::withToken($token)->delete("{$baseUrl}/nilai/delete/{$id}");
 
         return redirect()->route('nilai.index')->with('success', 'Nilai berhasil dihapus!');
     }

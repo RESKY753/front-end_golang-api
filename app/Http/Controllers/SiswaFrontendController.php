@@ -13,7 +13,7 @@ class SiswaFrontendController extends Controller
 
         // Menarik data nilai, siswa, dan mapel sekaligus dari Golang API
 
-        $siswa = Http::get("{$baseUrl}/siswa")->json()['siswa'] ?? [];
+        $siswa = Http::withToken(session('api_token'))->get("{$baseUrl}/users")->json()['siswa'] ?? [];
         [];
 
         return view('siswa.index', compact('siswa'));
@@ -21,15 +21,27 @@ class SiswaFrontendController extends Controller
 
     public function store(Request $request)
     {
-        $baseUrl = env('GOLANG_API_URL');
+        // 1. Pastikan token ada di session
+        if (!session()->has('api_token')) {
+            return redirect()->route('login');
+        }
 
-        Http::post("{$baseUrl}/siswa/create", [
-            'id' => (string) $request->id,
-            'nama_siswa' => (string) $request->nama_siswa,
-            'kelas' => (string) $request->kelas,
-        ]);
+        // 2. Tembak POST /api/users/create (pakai 's' di users) sambil membawa token JWT
+        $response = Http::withToken(session('api_token'))
+            ->post(env('GOLANG_API_URL') . '/user/create', [
+                'nama'     => $request->nama,
+                'username' => $request->username,
+                'password' => $request->password ?? $request->username, // Default password = username jika kosong
+                'role'     => 'siswa',
+                'kelas'    => $request->kelas,
+            ]);
 
-        return redirect()->back()->with('success', 'Data berhasil ditambahkan');
+        // 3. Cek jika gagal (misal username duplikat atau 401)
+        if ($response->failed()) {
+            return back()->with('error', $response->json()['message'] ?? 'Gagal menambahkan siswa!');
+        }
+
+        return redirect()->route('siswa.index')->with('success', 'Data siswa berhasil ditambahkan!');
     }
 
     public function edit($id)
@@ -47,7 +59,7 @@ class SiswaFrontendController extends Controller
 
         // Menembak GET /api/nilai/edit/{$id} sambil membawa token JWT di header Authorization
         // ->json()['nilai'] mengambil isi key "nilai" dari respon JSON Golang; jika kosong diisi null
-        $siswa = Http::withToken($token)->get("{$baseUrl}/siswa/edit/{$id}")->json()['siswa'] ?? null;
+        $siswa = Http::withToken($token)->get("{$baseUrl}/user/edit/{$id}")->json()['siswa'] ?? null;
 
         // Mengecek apakah data nilai dengan ID tersebut benar-benar ditemukan
         if (! $siswa) {
@@ -62,9 +74,10 @@ class SiswaFrontendController extends Controller
     public function Update(Request $request, $id)
     {
         // Mengirim request PUT ke Golang API (/api/nilai/update/{$id}) beserta token JWT
-        $response = Http::withToken(session('api_token'))->put(env('GOLANG_API_URL')."/siswa/update/{$id}", [
+        $response = Http::withToken(session('api_token'))->put(env('GOLANG_API_URL')."/user/update/{$id}", [
             // Mengubah (casting) input dari form HTML (string) menjadi stringeger agar cocok dengan struct Go
-            'nama_siswa' => (string) $request->nama_siswa,
+            'nama' => (string) $request->nama,
+            'username' => (string) $request->username,
             'kelas' => (string) $request->kelas,
         ]);
 

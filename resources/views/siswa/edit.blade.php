@@ -6,8 +6,8 @@
     <!-- Header Card -->
     <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex items-center justify-between">
         <div>
-            <h1 class="text-2xl font-bold text-slate-900">Edit Data Nilai</h1>
-            <p class="text-sm text-slate-500 mt-1">Perbarui nilai mata pelajaran siswa</p>
+            <h1 class="text-2xl font-bold text-slate-900">Edit Data Siswa</h1>
+            <p class="text-sm text-slate-500 mt-1">Perbarui data siswa</p>
         </div>
         <a href="{{ route('siswa.index') }}"
             class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-4 py-2 rounded-lg transition">
@@ -28,7 +28,12 @@
             <!-- siswa-->
             <div>
                 <label class="block text-sm font-medium text-slate-700 mb-1">Nama Siswa</label>
-                <input type="text" name="nama_siswa" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" value="{{ $siswa['nama_siswa'] }}">
+                <input type="text" name="nama" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" value="{{ $siswa['nama'] }}">
+            </div>
+            <!-- siswa-->
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Username</label>
+                <input type="text" name="username" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" value="{{ $siswa['username'] }}">
             </div>
 
             <!-- kelas -->

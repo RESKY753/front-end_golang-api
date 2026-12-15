@@ -27,7 +27,7 @@
                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     <option value="">-- Pilih Siswa --</option>
                     @foreach ($siswa as $s)
-                        <option value="{{ $s['id'] }}">{{ $s['nama_siswa'] }} ({{ $s['kelas'] }})</option>
+                        <option value="{{ $s['id'] }}">{{ $s['nama'] }} ({{ $s['kelas'] }})</option>
                     @endforeach
                 </select>
             </div>
@@ -77,9 +77,9 @@
                         <tr class="hover:bg-slate-50 transition">
                             <td class="py-3 px-4 text-slate-500">{{ $index + 1 }}</td>
                             <td class="py-3 px-4 font-medium text-slate-900">
-                                {{ $item['siswa']['nama_siswa'] ?? '-' }}
+                                {{ $item['user']['nama'] ?? '-' }}
                             </td>
-                            <td class="py-3 px-4 text-slate-600">{{ $item['siswa']['kelas'] ?? '-' }}</td>
+                            <td class="py-3 px-4 text-slate-600">{{ $item['user']['kelas'] ?? '-' }}</td>
                             <td class="py-3 px-4 text-slate-600">{{ $item['mapel']['nama_mapel'] ?? '-' }}</td>
                             <td class="py-3 px-4 text-center">
                                 <span
